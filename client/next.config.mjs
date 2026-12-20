@@ -7,7 +7,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "codefusion-projects.s3.sa-east-1.amazonaws.com",
+        hostname: "d2cj5gv0sab1kl.cloudfront.net",
         port: "",
         pathname: "/static-ecw/**",
       },

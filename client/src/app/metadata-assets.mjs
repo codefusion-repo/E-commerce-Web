@@ -1,8 +1,12 @@
 /** @param {string} siteUrl @param {string} [mediaOrigin] */
 export function metadataAssets(siteUrl, mediaOrigin) {
+  const origin = new URL(mediaOrigin || siteUrl);
+  if (origin.hostname === "codefusion-projects.s3.sa-east-1.amazonaws.com") {
+    origin.hostname = "d2cj5gv0sab1kl.cloudfront.net";
+  }
   const base = new URL(
     mediaOrigin ? "/static-ecw/static/meta/" : "/static/meta/",
-    mediaOrigin || siteUrl,
+    origin,
   );
   const asset = (name) => new URL(name, base).href;
 

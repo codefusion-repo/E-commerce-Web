@@ -31,3 +31,10 @@ test("without an asset host, keep site-relative static paths", () => {
     assert.deepEqual(metadataAssets(site, unset), expected(site + "/static/meta/"));
   }
 });
+
+test("the existing demo origin resolves to CloudFront", () => {
+  assert.deepEqual(
+    metadataAssets(site, "https://codefusion-projects.s3.sa-east-1.amazonaws.com/"),
+    expected("https://d2cj5gv0sab1kl.cloudfront.net/static-ecw/static/meta/"),
+  );
+});

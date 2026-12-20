@@ -16,6 +16,7 @@ import { db } from "../context/firebase/firebaseInit";
 import { MobileProvider } from "../context/mobile/mobileContext";
 import { ShopcartProvider } from "../context/shopcart/shopcartContext";
 import { CheckoutProvider } from "../context/checkout/checkoutContext";
+import { metadataAssets } from "./metadata-assets.mjs";
 import type { Metadata } from "next";
 import { serverApiUrl } from "../utils/api";
 import { I18nProvider } from "../i18n/client";
@@ -23,9 +24,7 @@ import { LOCALE_COOKIE_NAME, LOCALE_DETAILS, normalizeLocale } from "../i18n/con
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://ecommerce-demo.codefusion.cl";
-const mediaBaseUrl =
-  process.env.NEXT_PUBLIC_AWS_S3_CUSTOM_DOMAIN || siteUrl;
-const mediaUrl = (path: string) => new URL(path, mediaBaseUrl).toString();
+const assets = metadataAssets(siteUrl, process.env.NEXT_PUBLIC_AWS_S3_CUSTOM_DOMAIN);
 
 async function getServerLocale() {
   const cookieStore = await cookies();
@@ -65,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: mediaUrl("/static/meta/opengraph-image.png"),
+          url: assets.openGraph,
           width: 512,
           height: 512,
           alt: localeMetadata.imageAlt,
@@ -76,13 +75,9 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: localeMetadata.title,
       description: localeMetadata.description,
-      images: [mediaUrl("/static/meta/twitter-image.png")],
+      images: [assets.twitter],
     },
-    icons: {
-      icon: mediaUrl("/static/meta/favicon.ico"),
-      apple: mediaUrl("/static/meta/apple-icon.png"),
-      shortcut: mediaUrl("/static/meta/icon.png"),
-    },
+    icons: assets.icons,
   };
 }
 

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { statSync } from "node:fs";
 import { test } from "node:test";
 import { metadataAssets } from "../src/app/metadata-assets.mjs";
 
@@ -32,9 +33,16 @@ test("without an asset host, keep site-relative static paths", () => {
   }
 });
 
-test("the existing demo origin resolves to CloudFront", () => {
-  assert.deepEqual(
-    metadataAssets(site, "https://codefusion-projects.s3.sa-east-1.amazonaws.com/"),
-    expected("https://d2cj5gv0sab1kl.cloudfront.net/static-ecw/static/meta/"),
-  );
+test("both demo hosts resolve all five assets from the Next.js build", () => {
+  for (const origin of [
+    "https://codefusion-projects.s3.sa-east-1.amazonaws.com/",
+    "https://d2cj5gv0sab1kl.cloudfront.net/",
+  ]) {
+    const assets = metadataAssets(site, origin);
+    assert.deepEqual(assets, expected(site + "/static/meta/"));
+    for (const url of [assets.openGraph, assets.twitter, ...Object.values(assets.icons)]) {
+      const file = new URL("../public" + new URL(url).pathname, import.meta.url);
+      assert.ok(statSync(file).size > 0, url);
+    }
+  }
 });

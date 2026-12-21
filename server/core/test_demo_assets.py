@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest import skipUnless
 
 from django.conf import settings
@@ -15,9 +16,7 @@ class DemoAssetsTests(SimpleTestCase):
             "https://d2cj5gv0sab1kl.cloudfront.net/static-ecw/media/example/item.jpeg",
         )
 
-    def test_static_collection_stays_local(self):
-        self.assertEqual(
-            staticfiles_storage.url("img/icon.png"),
-            "https://d2cj5gv0sab1kl.cloudfront.net/static-ecw/static/img/icon.png",
-        )
-        self.assertTrue(staticfiles_storage.path("img/icon.png").endswith("img/icon.png"))
+    def test_static_files_use_the_build_output(self):
+        name = "css/new.css"
+        self.assertEqual(staticfiles_storage.url(name), "/static/css/new.css")
+        self.assertEqual(Path(staticfiles_storage.path(name)), Path(settings.STATIC_ROOT) / name)

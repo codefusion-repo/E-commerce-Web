@@ -221,16 +221,16 @@ if not DEBUG:
     AWS_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
     AWS_STORAGE_BUCKET_NAME = env('AWS_STORAGE_BUCKET_NAME')
 
+    STATIC_LOCATION = 'static-ecw/static/'
     if AWS_STORAGE_BUCKET_NAME == 'codefusion-projects':
-        # Demo assets already exist in S3. Collect locally during builds.
+        # Serve collected static files at /static/ and keep media on CloudFront.
         AWS_S3_CUSTOM_DOMAIN = 'd2cj5gv0sab1kl.cloudfront.net'
     else:
         AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.sa-east-1.amazonaws.com'
+        STATIC_URL = f'{PROTOCOL}{AWS_S3_CUSTOM_DOMAIN}/{STATIC_LOCATION}'
         STATICFILES_STORAGE = 'core.storage_backends.StaticStorage'
     AWS_S3_OBJECT_PARAMETERS = {'CacheControl':'max-age=86400'}
 
-    STATIC_LOCATION = 'static-ecw/static/'
-    STATIC_URL = f'{PROTOCOL}{AWS_S3_CUSTOM_DOMAIN}/{STATIC_LOCATION}'
     PUBLIC_MEDIA_LOCATION = 'static-ecw/media/'
     MEDIA_URL = f'{PROTOCOL}{AWS_S3_CUSTOM_DOMAIN}/{PUBLIC_MEDIA_LOCATION}'
     DEFAULT_FILE_STORAGE = 'core.storage_backends.MediaStorage'
